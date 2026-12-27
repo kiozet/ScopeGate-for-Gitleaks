@@ -1,0 +1,53 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Build and install the wheel
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install build twine
+          .venv/bin/python -m build
+          .venv/bin/python -m twine check --strict dist/*
+          wheel=$(echo dist/*.whl)
+          .venv/bin/python -m pip install "${wheel}[dev]"
+          .venv/bin/python -m pip check
+      - name: Install the verified scanner
+        run: |
+          .venv/bin/python -I scripts/install_scanner.py
+          .tools/gitleaks version
+      - name: Scan the committed source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          snapshot=$(mktemp -d "$RUNNER_TEMP/scopegate.XXXXXXXX")
+          trap 'rm -rf -- "$snapshot"' EXIT
+          git archive HEAD | tar -x -C "$snapshot"
+          if ! .tools/gitleaks dir --ignore-gitleaks-allow --no-banner --redact=100 -- "$snapshot" >/dev/null 2>&1; then
+            echo "Source scan failed. Review the committed files privately." >&2
+            exit 1
+          fi
+      - name: Test with the pinned scanner
+        run: .venv/bin/python -I -m pytest -q --tb=no -rs
+      - name: Build and exercise the nonroot image
+        run: |
+          docker build -t scopegate:ci .
+          run=(docker run --rm --read-only --network none --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:mode=1777 scopegate:ci)
+          "${run[@]}" scopegate-scan --help
+          "${run[@]}" gitleaks version
+          status=0
+          "${run[@]}" > "$RUNNER_TEMP/demo.json" || status=$?
+          test "$status" -eq 1
+          python -c 'import json, sys; d=json.load(open(sys.argv[1])); assert d["summary"]["active_count"] == 3 and len(d["suppressed"]) == 1' "$RUNNER_TEMP/demo.json"

@@ -1,0 +1,17 @@
+# Synthetic walkthrough only. Never deploy this registry.
+schema_version: 1
+scope:
+  level: environment
+  environment: staging
+repositories:
+- repository_id: 42
+  repository_name: offline-example
+  exceptions:
+  - id: demo-pending
+    rule_id: synthetic-probe
+    file: fixtures/pending.txt
+    key_id: demo-only
+    secret_hmac: hmac-sha256:86c39556c5bfd262f5c16bee6f5cda8e84789250fc4ae4692fa2bcb6832c56b5
+    reason: Fixture awaiting AppSec review
+    jira_id: DEMO-2
+    approved: false

@@ -1,0 +1,21 @@
+# Synthetic walkthrough only. Never deploy this registry.
+schema_version: 1
+scope:
+  level: product_type
+  environment: staging
+  product_type: service
+repositories:
+- repository_id: 42
+  repository_name: offline-example
+  exceptions:
+  - id: demo-expired
+    rule_id: synthetic-probe
+    file: fixtures/expired.txt
+    key_id: demo-only
+    secret_hmac: hmac-sha256:073ee2be3c22c326db087940d43502c9700b45e3eb5e03b62929e0e62988b5b3
+    reason: Retired service fixture
+    jira_id: DEMO-3
+    approved: true
+    approved_by: demo-reviewer
+    approved_at: '2020-01-01T00:00:00Z'
+    expires_at: '2021-01-01T00:00:00Z'

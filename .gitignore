@@ -1,0 +1,17 @@
+.venv/
+.tools/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.env
+.env.*
+gate.json
+report.json
+*.report.json
+gitleaks*.json
+raw*.json
+reports/
+raw-reports/
+*.sarif

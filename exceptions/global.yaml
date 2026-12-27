@@ -1,0 +1,19 @@
+# Synthetic walkthrough only. Never deploy this registry.
+schema_version: 1
+scope:
+  level: global
+repositories:
+- repository_id: 99
+  repository_name: other-example
+  exceptions:
+  - id: demo-other
+    rule_id: synthetic-probe
+    file: fixtures/other.txt
+    key_id: demo-only
+    secret_hmac: hmac-sha256:8a899b91a3f1d12b3b7b13c1c07fd00a4d31ffb843730d25e8798ee3dd8b47f2
+    reason: Fixture approved for project 99 only
+    jira_id: DEMO-1
+    approved: true
+    approved_by: demo-reviewer
+    approved_at: '2020-01-01T00:00:00Z'
+    expires_at: '2099-01-01T00:00:00Z'

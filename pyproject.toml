@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gitleaks-exceptions"
+version = "0.1.0"
+description = "ScopeGate for Gitleaks applies scoped, expiring exceptions to secret scan findings."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["gitleaks", "appsec", "secret-scanning", "gitlab"]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Security",
+]
+requires-python = ">=3.12"
+dependencies = ["PyYAML>=6.0"]
+
+[project.scripts]
+scopegate-scan = "gitleaks_exceptions.cli:live_main"
+scopegate-apply = "gitleaks_exceptions.cli:offline_main"
+scopegate-candidate = "gitleaks_exceptions.cli:candidate_main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

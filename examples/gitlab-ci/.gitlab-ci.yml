@@ -1,0 +1,26 @@
+# Install only in the protected AppSec control project.
+gitleaks_gate:
+  stage: test
+  tags: [appsec-isolated]
+  dependencies: []
+  allow_failure: false
+  script:
+    - |
+      set -eu
+      umask 077
+      exec "$APPSEC_PYTHON" -I "$CI_PROJECT_DIR/scripts/scan.py" \
+        --binary "$APPSEC_GITLEAKS" \
+        --config-root "$CI_PROJECT_DIR/configs" \
+        --profile "${APPSEC_PROFILE:-default}" \
+        --registry "$APPSEC_REGISTRY" \
+        --checkout "$TARGET_SNAPSHOT" \
+        --repository-id "$TARGET_PROJECT_ID" \
+        --repository-name "$TARGET_PROJECT_NAME" \
+        --environment "$TARGET_ENVIRONMENT" \
+        --product-type "$TARGET_PRODUCT_TYPE" \
+        --product "$TARGET_PRODUCT" > gate.json
+  artifacts:
+    when: always
+    expire_in: 1 day
+    paths:
+      - gate.json

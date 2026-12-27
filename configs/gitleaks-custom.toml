@@ -1,0 +1,6 @@
+title = "Synthetic verification"
+[[rules]]
+id = "synthetic-probe"
+description = "Synthetic verification credential"
+regex = '''probe_token=(synthetic_[a-z0-9]+)'''
+secretGroup = 1

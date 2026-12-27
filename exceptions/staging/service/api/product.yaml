@@ -1,0 +1,22 @@
+# Synthetic walkthrough only. Never deploy this registry.
+schema_version: 1
+scope:
+  level: product
+  environment: staging
+  product_type: service
+  product: api
+repositories:
+- repository_id: 42
+  repository_name: offline-example
+  exceptions:
+  - id: demo-approved
+    rule_id: synthetic-probe
+    file: fixtures/approved.txt
+    key_id: demo-only
+    secret_hmac: hmac-sha256:e616cfc6ab269f11a187c07549aaccf03074c5da1d282d4290f56565e52b972a
+    reason: Public deterministic API test fixture
+    jira_id: DEMO-4
+    approved: true
+    approved_by: demo-reviewer
+    approved_at: '2020-01-01T00:00:00Z'
+    expires_at: '2099-01-01T00:00:00Z'
